@@ -69,11 +69,13 @@ class SearchResult:
 def estimate(cell: Cell, goal: Cell, heuristic: Heuristic) -> float:
     rows = abs(cell[0] - goal[0])
     columns = abs(cell[1] - goal[1])
-    if heuristic is Heuristic.MANHATTAN:
-        return rows + columns
-    if heuristic is Heuristic.DIAGONAL:
-        return max(rows, columns) + (math.sqrt(2) - 1) * min(rows, columns)
-    return 0.0
+    match heuristic:
+        case Heuristic.MANHATTAN:
+            return rows + columns
+        case Heuristic.DIAGONAL:
+            return max(rows, columns) + (math.sqrt(2) - 1) * min(rows, columns)
+        case Heuristic.NONE:
+            return 0.0
 
 
 def search(

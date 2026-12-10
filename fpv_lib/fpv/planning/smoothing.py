@@ -59,11 +59,12 @@ def shortcut(costmap: CostMap, points: list[Cell]) -> list[Cell]:
 
 def smooth(costmap: CostMap, cells: list[Cell], mode: Smoothing) -> list[Cell]:
     points = compress(cells)
-    if mode is Smoothing.OFF:
-        return points
-    points = shortcut(costmap, points)
-    if mode is Smoothing.ONCE:
-        return points
-    while (shorter := shortcut(costmap, points)) != points:
-        points = shorter
-    return points
+    match mode:
+        case Smoothing.OFF:
+            return points
+        case Smoothing.ONCE:
+            return shortcut(costmap, points)
+        case Smoothing.UNTIL_STABLE:
+            while (shorter := shortcut(costmap, points)) != points:
+                points = shorter
+            return points
