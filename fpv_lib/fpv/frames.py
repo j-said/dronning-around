@@ -1,6 +1,7 @@
 """Task frame of the course assignments and the /odometry frame."""
 
 import math
+from dataclasses import dataclass
 
 from fpv.drone import Position
 
@@ -26,3 +27,31 @@ def task_offset_to_odometry(
         y0 - delta_x * sin_yaw - delta_y * cos_yaw,
         z0 + altitude,
     )
+
+
+@dataclass(frozen=True)
+class Transform2D:
+    """Pose of frame B in frame A: maps points from B to A."""
+
+    x: float = 0.0
+    y: float = 0.0
+    yaw: float = 0.0
+
+    def apply(self, point: tuple[float, float]) -> tuple[float, float]:
+        cos_yaw, sin_yaw = math.cos(self.yaw), math.sin(self.yaw)
+        return (
+            self.x + point[0] * cos_yaw - point[1] * sin_yaw,
+            self.y + point[0] * sin_yaw + point[1] * cos_yaw,
+        )
+
+    def inverse(self) -> "Transform2D":
+        cos_yaw, sin_yaw = math.cos(self.yaw), math.sin(self.yaw)
+        return Transform2D(
+            -self.x * cos_yaw - self.y * sin_yaw,
+            self.x * sin_yaw - self.y * cos_yaw,
+            -self.yaw,
+        )
+
+
+def yaw_from_quaternion(w: float, x: float, y: float, z: float) -> float:
+    return math.atan2(2 * (w * z + x * y), 1 - 2 * (y**2 + z**2))

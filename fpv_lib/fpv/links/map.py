@@ -8,7 +8,14 @@ from nav_msgs.msg import OccupancyGrid, Path
 from rclpy.node import Node
 from rclpy.publisher import Publisher
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.time import Time
+from tf2_ros import (
+    Buffer,
+    TransformException,  # pyright: ignore[reportAttributeAccessIssue]
+    TransformListener,
+)
 
+from fpv.frames import Transform2D, yaw_from_quaternion
 from fpv.links.link import Link
 from fpv.planning.grid import Grid, Point
 
@@ -47,16 +54,20 @@ def path_message(points: list[Point], altitude: float, frame: str = "map") -> Pa
 
 
 class MapLink(Link):
-    """/map in, /planned_path out, for a Drone mission."""
+    """/map and map -> odom in, /planned_path out, for a Drone mission."""
 
     def __init__(self) -> None:
         self.grid: Grid | None = None
         """latest map; a new object on every /map message"""
         self.publisher: Publisher | None = None
+        self.tf_buffer: Buffer | None = None
+        self.tf_listener: TransformListener | None = None
 
     def attach(self, node: Node) -> None:
         node.create_subscription(OccupancyGrid, "/map", self.on_map, LATCHED)
         self.publisher = node.create_publisher(Path, "/planned_path", LATCHED)
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, node)
 
     def poll(self) -> None:
         pass
@@ -66,6 +77,23 @@ class MapLink(Link):
 
     def on_map(self, message: OccupancyGrid) -> None:
         self.grid = grid_from_message(message)
+
+    def odom_in_map(self) -> Transform2D | None:
+        """Latest map -> odom, None until SLAM publishes it."""
+        if self.tf_buffer is None:
+            return None
+        try:
+            stamped = self.tf_buffer.lookup_transform("map", "odom", Time())
+        except TransformException:
+            return None
+        translation = stamped.transform.translation
+        q = stamped.transform.rotation
+        w, x, y, z = (cast(float, value) for value in (q.w, q.x, q.y, q.z))
+        return Transform2D(
+            cast(float, translation.x),
+            cast(float, translation.y),
+            yaw_from_quaternion(w, x, y, z),
+        )
 
     def publish_path(self, points: list[Point], altitude: float) -> None:
         if self.publisher is not None:
