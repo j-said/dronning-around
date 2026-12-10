@@ -11,7 +11,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from pymavlink import mavutil
 
-from links.mavlink import Heartbeat, dialect
+from fpv.links.mavlink import Heartbeat, dialect
 
 # QGC CSV: one row per second, vehicle facts by name, groups as "<group>.<fact>"
 TIME = "Timestamp"

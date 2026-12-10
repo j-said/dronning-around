@@ -13,7 +13,7 @@ from rclpy.node import Node
 from rclpy.task import Future
 from std_srvs.srv import Trigger
 
-from links.mavlink import MavlinkLink, Message, MissionItemReached, StatusText
+from fpv.links.mavlink import MavlinkLink, Message, MissionItemReached, StatusText
 
 
 class End(Enum):

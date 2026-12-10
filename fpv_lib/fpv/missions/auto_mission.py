@@ -1,7 +1,7 @@
 from enum import Enum, auto
 
-from drone import Mission, Phase, Step
-from handlers import (
+from fpv.drone import Mission, Phase, Step
+from fpv.handlers import (
     AUTO,
     follow_mission,
     set_mode,
@@ -12,8 +12,8 @@ from handlers import (
     wait_for_disarm,
     wait_for_mavlink,
 )
-from links.mavlink import MissionItem
-from missions.prepare import PrepareStep, prepare
+from fpv.links.mavlink import MissionItem
+from fpv.missions.prepare import PrepareStep, prepare
 
 # m/s; WPNAV_SPEED (cm/s) before ArduPilot renamed it
 SPEED_PARAMETER = "WP_SPD"

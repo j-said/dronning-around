@@ -1,7 +1,8 @@
 {
-  "include": ["fpv_labs/src"],
+  "include": ["fpv_lib", "fpv_labs/src"],
   "exclude": [".pydeps"],
   "extraPaths": [
+    "fpv_lib",
     "fpv_labs/src",
     ".pydeps/ros_site",
     ".pydeps/ardupilot",

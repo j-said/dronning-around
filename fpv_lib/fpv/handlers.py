@@ -4,8 +4,8 @@ from collections.abc import Callable
 from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
 from std_srvs.srv import Trigger
 
-from drone import Drone, Handler, MissionError, Position, Step
-from links.mavlink import (
+from fpv.drone import Drone, Handler, MissionError, Position, Step
+from fpv.links.mavlink import (
     MissionAcknowledgement,
     MissionItem,
     MissionRequest,

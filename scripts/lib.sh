@@ -4,10 +4,11 @@ set -euo pipefail
 
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONTAINER=fpv_lab2
+PYTHONPATH_LAB=/workspace/fpv_lib
 
 # QGroundControl на хості: QGC=1 для start і stop
 QGC_APP="$LAB_DIR/QGroundControl-x86_64.AppImage"
-QGC_PROCESS="QGroundControl"  # назва процесу всередині AppImage
+QGC_PROCESS="QGroundControl" # назва процесу всередині AppImage
 QGC_LOG_DIR="${QGC_LOG_DIR:-$LAB_DIR/logs/lab_7}"
 
 export HOST_UID="$(id -u)"
@@ -152,7 +153,8 @@ run() {
     local log_file="logs/${module}_$(date +%Y%m%d_%H%M%S).log"
     ensure_up
     mkdir -p "$LAB_DIR/logs"
-    in_container -t "cd /workspace/fpv_labs/src && python3 -m $module" | tee "$LAB_DIR/$log_file"
+    in_container -t "cd /workspace/fpv_labs/src && PYTHONPATH=$PYTHONPATH_LAB:\$PYTHONPATH python3 -m $module" |
+        tee "$LAB_DIR/$log_file"
     echo "Журнал: $log_file"
 }
 
@@ -176,8 +178,8 @@ pydeps() {
         /usr/lib/python3/dist-packages/numpy \
         /usr/lib/python3/dist-packages/matplotlib \
         /usr/lib/python3/dist-packages/pandas; do
-        docker cp -q "$id:$dir" "$LAB_DIR/.pydeps/python/" 2>/dev/null \
-            || echo "Немає $dir в образі; перезберіть його: make image" >&2
+        docker cp -q "$id:$dir" "$LAB_DIR/.pydeps/python/" 2>/dev/null ||
+            echo "Немає $dir в образі; перезберіть його: make image" >&2
     done
     docker rm "$id" >/dev/null
     echo "Готово: .pydeps/ ($(du -sh "$LAB_DIR/.pydeps" | cut -f1))"

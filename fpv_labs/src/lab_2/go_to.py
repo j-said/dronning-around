@@ -3,12 +3,12 @@
 import math
 import sys
 
-from drone import Position, run
-from missions.chain import chain
-from missions.fly_to import fly_to
-from missions.landing import landing
-from missions.takeoff import takeoff
-from missions.wait import wait
+from fpv.drone import Position, run
+from fpv.missions.chain import chain
+from fpv.missions.fly_to import fly_to
+from fpv.missions.landing import landing
+from fpv.missions.takeoff import takeoff
+from fpv.missions.wait import wait
 
 # Variant 21
 DELTA_X = 7.0

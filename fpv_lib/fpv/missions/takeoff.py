@@ -1,8 +1,8 @@
 from enum import Enum, auto
 
-from drone import Mission, Phase, Step
-from handlers import climb, take_off
-from missions.prepare import prepare
+from fpv.drone import Mission, Phase, Step
+from fpv.handlers import climb, take_off
+from fpv.missions.prepare import prepare
 
 
 class TakeoffStep(Enum):

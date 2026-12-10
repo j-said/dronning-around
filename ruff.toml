@@ -1,5 +1,5 @@
 target-version = "py312"
-src = ["fpv_labs/src"]
+src = ["fpv_lib", "fpv_labs/src"]
 extend-exclude = [".pydeps", ".sitl"]
 
 [lint]

@@ -2,10 +2,10 @@
 
 import sys
 
-from drone import run
-from links.mavlink import MavlinkLink, MissionItem
-from missions.auto_mission import auto_mission
-from missions.chain import chain
+from fpv.drone import run
+from fpv.links.mavlink import MavlinkLink, MissionItem
+from fpv.missions.auto_mission import auto_mission
+from fpv.missions.chain import chain
 
 CONNECTION = "udpin:127.0.0.1:14551"
 

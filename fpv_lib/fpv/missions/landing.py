@@ -1,7 +1,7 @@
 from enum import Enum, auto
 
-from drone import Mission, Phase, Step
-from handlers import LAND, set_mode, wait_for_landing
+from fpv.drone import Mission, Phase, Step
+from fpv.handlers import LAND, set_mode, wait_for_landing
 
 
 class LandingStep(Enum):

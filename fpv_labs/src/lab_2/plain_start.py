@@ -2,11 +2,11 @@
 
 import sys
 
-from drone import run
-from missions.chain import chain
-from missions.landing import landing
-from missions.takeoff import takeoff
-from missions.wait import wait
+from fpv.drone import run
+from fpv.missions.chain import chain
+from fpv.missions.landing import landing
+from fpv.missions.takeoff import takeoff
+from fpv.missions.wait import wait
 
 MISSION = chain(
     takeoff(altitude=2.0),

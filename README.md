@@ -19,15 +19,16 @@ scripts/lib.sh             бібліотека bash-функцій, які ви
 docker/Dockerfile          образ (GPU через /dev/dri)
 docker/ros2_gz_jazzy.repos репозиторії робочого простору ArduPilot для Jazzy
 docker-compose.yml         опис контейнера
-fpv_labs/src/              код польотів (звичайні модулі Python, без ROS-пакета і colcon)
+fpv_lib/fpv/               бібліотека польотів (пакет fpv, звичайні модулі Python без colcon)
   drone.py                   єдиний вузол: зв'язок з ArduPilot і Gazebo, виконання місії по кроках
   links/                     зовнішні канали, що передаються в Drone ззовні
     mavlink.py                 MAVLink: місії, параметри (чого немає в DDS-інтерфейсі ArduPilot)
   handlers.py                бібліотека обробників кроків (arm, зліт, політ до точки, посадка, місія...)
   missions/                  фази місій (prepare, takeoff, wait, fly_to, landing, auto_mission) і chain
-  tools/                     офлайн-інструменти: analysis.py (таблиця 7.4 і графіки з .csv і .tlog QGroundControl)
-  lab_2/                     місії лабораторної 2: ланцюжок фаз із параметрами варіанта 21
-  lab_7/                     лабораторна 7: flight.py (місія AUTO), analysis.py (запуск аналізу журналу)
+fpv_labs/src/              лабораторні: місії, зібрані з фаз бібліотеки
+  lab_2/                     ланцюжок фаз із параметрами варіанта 21
+  lab_7/                     flight.py (місія AUTO), analysis.py і qgc_analysis.py (таблиця 7.4 і графіки
+                             з .csv і .tlog QGroundControl)
 logs/                      журнали симуляції та вузлів
 logs/lab_7/                журнали QGroundControl (.tlog, .csv) і результати аналізу
 ```
