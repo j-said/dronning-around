@@ -22,7 +22,8 @@ define HELP_FOOTER
 Змінні:
   ARGS         аргументи ros2 launch для start, docker compose build для image
                або pytest для test
-  LAUNCH_FILE  launch-файл для start (типово iris_maze.launch.py)
+  LAUNCH_FILE  launch-файл для start: назва з ardupilot_gz_bringup
+               (типово iris_maze.launch.py) або шлях від кореня репозиторію
   QGC          1: start також запускає QGroundControl, stop закриває його
                і переносить .tlog у logs/lab_7/Telemetry
 
@@ -54,7 +55,7 @@ stop: ## зупинити симуляцію і видалити контейн�
 shell: ## термінал у контейнері із середовищем ROS 2
 	@$(LAB) shell
 
-run: ## запустити місію за шляхом відносно fpv_labs/src, журнал у logs/
+run: ## запустити місію з fpv_labs/src або coursework/src, журнал у logs/
 	@$(LAB) run $(PART)
 
 test: ## модульні тести бібліотеки fpv (без симуляції), ARGS - аргументи pytest

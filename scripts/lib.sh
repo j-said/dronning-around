@@ -5,6 +5,7 @@ set -euo pipefail
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONTAINER=fpv_lab2
 PYTHONPATH_LAB=/workspace/fpv_lib
+SOURCE_ROOTS=(fpv_labs/src coursework/src)
 
 # QGroundControl на хості: QGC=1 для start і stop
 QGC_APP="$LAB_DIR/QGroundControl-x86_64.AppImage"
@@ -58,13 +59,17 @@ image() {
 
 start() {
     local launch_file="${LAUNCH_FILE:-iris_maze.launch.py}"
+    local launch="ardupilot_gz_bringup $launch_file"
+    if [[ "$launch_file" == */* ]]; then
+        launch="/workspace/$launch_file"
+    fi
     LOG_FILE="logs/sim_$(date +%Y%m%d_%H%M%S).log"
 
     compose down --remove-orphans >/dev/null 2>&1 || true
     compose up -d
     mkdir -p "$LAB_DIR/logs"
     in_container -d "mkdir -p /workspace/.sitl && cd /workspace/.sitl \
-        && ros2 launch ardupilot_gz_bringup $launch_file $* > /workspace/$LOG_FILE 2>&1"
+        && ros2 launch $launch $* > /workspace/$LOG_FILE 2>&1"
     echo "Симуляцію запущено, журнал: $LOG_FILE"
     # QGC сам підключиться, щойно SITL почне слати HEARTBEAT
     if [[ "${QGC:-0}" == 1 ]]; then
@@ -140,20 +145,26 @@ shell() {
     docker exec -it "$CONTAINER" bash
 }
 
-# run <шлях>: lab_2/go_to, lab_2/go_to.py або fpv_labs/src/lab_2/go_to.py
+# run <шлях>: lab_2/go_to, fpv_labs/src/lab_2/go_to.py, course/map_snapshot
 run() {
     local part="${1:?Вкажіть місію, наприклад: make run lab_2/go_to}"
-    part="${part#fpv_labs/src/}"
+    local root
     part="${part%.py}"
-    if [[ ! -f "$LAB_DIR/fpv_labs/src/$part.py" ]]; then
-        echo "Немає файлу fpv_labs/src/$part.py" >&2
+    for root in "${SOURCE_ROOTS[@]}"; do
+        part="${part#"$root"/}"
+    done
+    for root in "${SOURCE_ROOTS[@]}" ""; do
+        [[ -f "$LAB_DIR/$root/$part.py" ]] && break
+    done
+    if [[ -z "$root" ]]; then
+        echo "Немає $part.py у: ${SOURCE_ROOTS[*]}" >&2
         return 1
     fi
     local module="${part//\//.}"
     local log_file="logs/${module}_$(date +%Y%m%d_%H%M%S).log"
     ensure_up
     mkdir -p "$LAB_DIR/logs"
-    in_container -t "cd /workspace/fpv_labs/src && PYTHONPATH=$PYTHONPATH_LAB:\$PYTHONPATH python3 -m $module" |
+    in_container -t "cd /workspace/$root && PYTHONPATH=$PYTHONPATH_LAB:\$PYTHONPATH python3 -m $module" |
         tee "$LAB_DIR/$log_file"
     echo "Журнал: $log_file"
 }
