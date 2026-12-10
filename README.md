@@ -35,7 +35,9 @@ fpv_labs/src/              лабораторні: місії, зібрані з
 coursework/                курсовий проєкт, варіант 21
   config/                    variant_21.yaml (маршрут R07, параметри, світ і точка старту), slam_toolbox.yaml
   launch/course.launch.py    лабіринт iris_maze, iris з 2D LiDAR, SITL, slam_toolbox, RViz
+  src/course/                код курсової (make run course/...)
 logs/                      журнали симуляції та вузлів
+logs/course/               знімки карти та результати курсової
 logs/lab_7/                журнали QGroundControl (.tlog, .csv) і результати аналізу
 ```
 
@@ -52,6 +54,7 @@ logs/lab_7/                журнали QGroundControl (.tlog, .csv) і рез
 | `make run <шлях>`       | запустити місію, напр. `make run lab_2/go_to`; шлях відносно `fpv_labs/src` або `coursework/src`, журнал — у `logs/` |
 | `make test [ARGS=...]`  | модульні тести `fpv_lib/tests` з покриттям; `ARGS` передається в pytest                         |
 | `make course [ARGS=...]`| середовище курсової і карта SLAM `/map`; `ARGS="rviz:=false gui:=false"` — без вікон              |
+| `make run course/map_snapshot` | перевірка карти: збіг зі стінами світу, `map -> odom`, PNG у `logs/course/`              |
 | `make logs`             | стежити за останнім журналом симуляції                                                          |
 
 Функції з `scripts/lib.sh` можна викликати й напряму (`scripts/lib.sh start rviz:=false`)
