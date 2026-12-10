@@ -19,3 +19,5 @@ logs/lab_7/
 
 # QGroundControl AppImage (~190 МБ, завантажується з docs.qgroundcontrol.com)
 QGroundControl-x86_64.AppImage
+
+.coverage

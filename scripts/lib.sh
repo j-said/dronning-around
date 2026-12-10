@@ -158,6 +158,13 @@ run() {
     echo "Журнал: $log_file"
 }
 
+# test [аргументи pytest]: модульні тести без симуляції, з покриттям бібліотеки
+test() {
+    ensure_up
+    in_container -t "cd /workspace && PYTHONPATH=$PYTHONPATH_LAB:/workspace/fpv_labs/src:\$PYTHONPATH \
+        python3 -m pytest -p no:cacheprovider --cov=fpv --cov-report=term-missing fpv_lib/tests $*"
+}
+
 logs() {
     tail -f "$(ls -t "$LAB_DIR"/logs/sim_*.log | head -1)"
 }
@@ -177,7 +184,10 @@ pydeps() {
     for dir in /usr/local/lib/python3.12/dist-packages/pymavlink \
         /usr/lib/python3/dist-packages/numpy \
         /usr/lib/python3/dist-packages/matplotlib \
-        /usr/lib/python3/dist-packages/pandas; do
+        /usr/lib/python3/dist-packages/pandas \
+        /usr/lib/python3/dist-packages/pytest \
+        /usr/lib/python3/dist-packages/_pytest \
+        /usr/lib/python3/dist-packages/pluggy; do
         docker cp -q "$id:$dir" "$LAB_DIR/.pydeps/python/" 2>/dev/null ||
             echo "Немає $dir в образі; перезберіть його: make image" >&2
     done

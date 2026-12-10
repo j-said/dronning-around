@@ -91,6 +91,7 @@ RUN source /opt/ros/jazzy/setup.bash \
 
 RUN sudo apt-get update \
     && sudo apt-get install -y --no-install-recommends python3-pandas \
+    python3-pytest python3-pytest-cov \
     && sudo rm -rf /var/lib/apt/lists/*
 
 COPY --chown=${USER_UID}:${USER_GID} bashrc_lab /home/${USER_NAME}/.bashrc_lab

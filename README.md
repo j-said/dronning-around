@@ -25,6 +25,7 @@ fpv_lib/fpv/               бібліотека польотів (пакет fpv
     mavlink.py                 MAVLink: місії, параметри (чого немає в DDS-інтерфейсі ArduPilot)
   handlers.py                бібліотека обробників кроків (arm, зліт, політ до точки, посадка, місія...)
   missions/                  фази місій (prepare, takeoff, wait, fly_to, landing, auto_mission) і chain
+fpv_lib/tests/             модульні тести бібліотеки (make test)
 fpv_labs/src/              лабораторні: місії, зібрані з фаз бібліотеки
   lab_2/                     ланцюжок фаз із параметрами варіанта 21
   lab_7/                     flight.py (місія AUTO), analysis.py і qgc_analysis.py (таблиця 7.4 і графіки
@@ -44,6 +45,7 @@ logs/lab_7/                журнали QGroundControl (.tlog, .csv) і рез
 | `QGC=1`                 | до `start`: ще й запустити QGroundControl; до `stop`: закрити його й зберегти `.tlog`           |
 | `make shell`            | термінал у контейнері з підключеним середовищем ROS 2                                           |
 | `make run <шлях>`       | запустити місію, напр. `make run lab_2/go_to`; шлях відносно `fpv_labs/src`, журнал — у `logs/` |
+| `make test [ARGS=...]`  | модульні тести `fpv_lib/tests` з покриттям; `ARGS` передається в pytest                         |
 | `make logs`             | стежити за останнім журналом симуляції                                                          |
 
 Функції з `scripts/lib.sh` можна викликати й напряму (`scripts/lib.sh start rviz:=false`)

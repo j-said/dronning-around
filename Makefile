@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help image start stop shell run logs pydeps
+.PHONY: help image start stop shell run test logs pydeps
 
 LAB  := scripts/lib.sh
 ARGS ?=
@@ -20,7 +20,8 @@ endef
 define HELP_FOOTER
 
 Змінні:
-  ARGS         аргументи ros2 launch для start або docker compose build для image
+  ARGS         аргументи ros2 launch для start, docker compose build для image
+               або pytest для test
   LAUNCH_FILE  launch-файл для start (типово iris_maze.launch.py)
   QGC          1: start також запускає QGroundControl, stop закриває його
                і переносить .tlog у logs/lab_7/Telemetry
@@ -55,6 +56,9 @@ shell: ## термінал у контейнері із середовищем R
 
 run: ## запустити місію за шляхом відносно fpv_labs/src, журнал у logs/
 	@$(LAB) run $(PART)
+
+test: ## модульні тести бібліотеки fpv (без симуляції), ARGS - аргументи pytest
+	@$(LAB) test $(ARGS)
 
 logs: ## стежити за останнім журналом симуляції
 	@$(LAB) logs
