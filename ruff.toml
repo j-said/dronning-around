@@ -28,4 +28,4 @@ ignore = [
 ]
 
 [lint.per-file-ignores]
-"fpv_lib/tests/**" = ["PLR2004", "ANN201"]
+"{fpv_lib,coursework}/tests/**" = ["PLR2004", "ANN201"]

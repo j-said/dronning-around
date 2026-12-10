@@ -12,6 +12,7 @@ route:
 planner:
   algorithm: C
   smoothing: until_stable
+  unknown_cost: 2.0 # unknown cells cost this many times more than free ones
 
 safe_distance: 0.6 # m
 max_speed: 0.5 # m/s, route speed limit

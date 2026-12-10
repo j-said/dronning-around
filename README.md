@@ -53,7 +53,7 @@ logs/lab_7/                журнали QGroundControl (.tlog, .csv) і рез
 | `QGC=1`                 | до `start`: ще й запустити QGroundControl; до `stop`: закрити його й зберегти `.tlog`           |
 | `make shell`            | термінал у контейнері з підключеним середовищем ROS 2                                           |
 | `make run <шлях>`       | запустити місію, напр. `make run lab_2/go_to`; шлях відносно `fpv_labs/src` або `coursework/src`, журнал — у `logs/` |
-| `make test [ARGS=...]`  | модульні тести `fpv_lib/tests` з покриттям; `ARGS` передається в pytest                         |
+| `make test [ARGS=...]`  | модульні тести `fpv_lib/tests` і `coursework/tests` з покриттям; `ARGS` передається в pytest   |
 | `make course [ARGS=...]`| середовище курсової і карта SLAM `/map`; `ARGS="rviz:=false gui:=false"` — без вікон              |
 | `make run course/map_snapshot` | перевірка карти: збіг зі стінами світу, `map -> odom`, PNG у `logs/course/`              |
 | `make logs`             | стежити за останнім журналом симуляції                                                          |

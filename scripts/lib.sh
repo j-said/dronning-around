@@ -175,11 +175,12 @@ run() {
     echo "Журнал: $log_file"
 }
 
-# test [аргументи pytest]: модульні тести без симуляції, з покриттям бібліотеки
+# test [аргументи pytest]: модульні тести fpv і курсової без симуляції, з покриттям
 test() {
     ensure_up
-    in_container -t "cd /workspace && PYTHONPATH=$PYTHONPATH_LAB:/workspace/fpv_labs/src:\$PYTHONPATH \
-        python3 -m pytest -p no:cacheprovider --cov=fpv --cov-report=term-missing fpv_lib/tests $*"
+    in_container -t "cd /workspace && PYTHONPATH=$PYTHONPATH_LAB:/workspace/fpv_labs/src:/workspace/coursework/src:\$PYTHONPATH \
+        python3 -m pytest -p no:cacheprovider --cov=fpv --cov=course --cov-report=term-missing \
+        fpv_lib/tests coursework/tests $*"
 }
 
 logs() {
