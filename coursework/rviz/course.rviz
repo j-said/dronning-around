@@ -28,6 +28,16 @@ Visualization Manager:
       Size (m): 0.05
       Color Transformer: FlatColor
       Color: 255; 0; 0
+    - Class: rviz_default_plugins/Path
+      Name: Planned path
+      Enabled: true
+      Topic:
+        Value: /planned_path
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Color: 25; 255; 0
+      Line Style: Billboards
+      Line Width: 0.05
     - Class: rviz_default_plugins/TF
       Name: TF
       Enabled: true
