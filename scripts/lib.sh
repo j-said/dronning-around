@@ -85,6 +85,12 @@ start() {
     echo "Далі: make run lab_2/plain_start | make run lab_2/go_to | make shell | make stop"
 }
 
+course() {
+    LAUNCH_FILE=coursework/launch/course.launch.py start "$@"
+    wait_for "Очікування карти SLAM (тема /map)" \
+        "timeout 5 ros2 topic echo --once /map --field info.resolution"
+}
+
 stop() {
     compose down --remove-orphans
     if [[ "${QGC:-0}" == 1 ]]; then

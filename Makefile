@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help image start stop shell run test logs pydeps
+.PHONY: help image start course stop shell run test logs pydeps
 
 LAB  := scripts/lib.sh
 ARGS ?=
@@ -20,7 +20,7 @@ endef
 define HELP_FOOTER
 
 Змінні:
-  ARGS         аргументи ros2 launch для start, docker compose build для image
+  ARGS         аргументи ros2 launch для start і course, docker compose build для image
                або pytest для test
   LAUNCH_FILE  launch-файл для start: назва з ardupilot_gz_bringup
                (типово iris_maze.launch.py) або шлях від кореня репозиторію
@@ -33,6 +33,7 @@ define HELP_FOOTER
   make stop QGC=1
   make run lab_2/plain_start
   make run lab_2/go_to
+  make course ARGS="rviz:=false gui:=false"
 endef
 export HELP_HEADER HELP_FOOTER
 
@@ -48,6 +49,9 @@ image: ## зібрати Docker-образ (перший раз ~15–20 хв)
 
 start: ## запустити Gazebo + SITL + micro-ROS agent і дочекатися готовності до arm
 	@$(LAB) start $(ARGS)
+
+course: ## середовище курсової: лабіринт, iris з 2D LiDAR, SITL, slam_toolbox (/map)
+	@$(LAB) course $(ARGS)
 
 stop: ## зупинити симуляцію і видалити контейнер
 	@$(LAB) stop

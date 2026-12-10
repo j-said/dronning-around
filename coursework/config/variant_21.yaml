@@ -1,0 +1,23 @@
+variant: 21
+
+# R07, offsets from the start position, m
+route:
+  - [4.6, -0.4]
+  - [7.0, -1.1]
+  - [8.2, 0.2]
+  - [6.4, 1.4]
+  - [4.6, 0.5]
+
+# C: Weighted A*, diagonal heuristic, 8 neighbours, w = 1.5
+planner:
+  algorithm: C
+  smoothing: until_stable
+
+safe_distance: 0.6 # m
+max_speed: 0.5 # m/s, route speed limit
+tolerance: 0.20 # m, waypoint reached; studied: 0.10, 0.20, 0.40
+altitude: 1.5 # m above the start position
+
+# iris_maze world; start chosen so every route point is >= 0.9 m from the walls
+world: maze
+start: [-2.4, 1.2]
