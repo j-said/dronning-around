@@ -36,6 +36,7 @@ define HELP_FOOTER
   make course ARGS="rviz:=false gui:=false"
   make run course/tools/map_snapshot
   make run course/tools/plan_preview
+  make run course/tools/fly_route
 endef
 export HELP_HEADER HELP_FOOTER
 

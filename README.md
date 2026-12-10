@@ -41,7 +41,7 @@ coursework/                курсовий проєкт, варіант 21
   config/                    variant_21.yaml (маршрут R07, параметри, світ і точка старту), slam_toolbox.yaml
   launch/course.launch.py    лабіринт iris_maze, iris з 2D LiDAR, SITL, slam_toolbox, RViz
   src/course/support/        варіант, стіни світу, графіки, шляхи до результатів
-  src/course/tools/          map_snapshot, plan_preview (make run course/tools/...)
+  src/course/tools/          map_snapshot, plan_preview, fly_route (make run course/tools/...)
 logs/                      журнали симуляції та вузлів
 logs/course/               знімки карти та результати курсової
 logs/lab_7/                журнали QGroundControl (.tlog, .csv) і результати аналізу
@@ -62,6 +62,7 @@ logs/lab_7/                журнали QGroundControl (.tlog, .csv) і рез
 | `make course [ARGS=...]`| середовище курсової і карта SLAM `/map`; `ARGS="rviz:=false gui:=false"` — без вікон              |
 | `make run course/tools/map_snapshot` | перевірка карти: збіг зі стінами світу, `map -> odom`, PNG у `logs/course/`              |
 | `make run course/tools/plan_preview` | план маршруту на поточній карті без польоту: показники по ділянках, PNG, `/planned_path` у RViz |
+| `make run course/tools/fly_route` | політ маршрутом варіанта з переплануванням за `/map`; трек і події — CSV у `logs/course/` |
 | `make logs`             | стежити за останнім журналом симуляції                                                          |
 
 Функції з `scripts/lib.sh` можна викликати й напряму (`scripts/lib.sh start rviz:=false`)
