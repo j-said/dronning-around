@@ -26,6 +26,7 @@ fpv_lib/fpv/               бібліотека польотів (пакет fpv
     mavlink.py                 MAVLink: місії, параметри (чого немає в DDS-інтерфейсі ArduPilot)
     map.py                     /map -> сітка, /planned_path для RViz
   planning/                  сітка, карта вартостей, A*/Weighted A*/Dijkstra, скорочення шляху, планувальник
+  navigation/navigator.py    слідування маршрутом на змінній карті, перепланування
   handlers.py                бібліотека обробників кроків (arm, зліт, політ до точки, посадка, місія...)
   missions/                  фази місій (prepare, takeoff, wait, fly_to, landing, auto_mission) і chain
   frames.py                  зміщення в системі завдання -> точка в системі /odometry
