@@ -25,6 +25,7 @@ fpv_lib/fpv/               бібліотека польотів (пакет fpv
     mavlink.py                 MAVLink: місії, параметри (чого немає в DDS-інтерфейсі ArduPilot)
   handlers.py                бібліотека обробників кроків (arm, зліт, політ до точки, посадка, місія...)
   missions/                  фази місій (prepare, takeoff, wait, fly_to, landing, auto_mission) і chain
+  frames.py                  зміщення в системі завдання -> точка в системі /odometry
 fpv_lib/tests/             модульні тести бібліотеки (make test)
 fpv_labs/src/              лабораторні: місії, зібрані з фаз бібліотеки
   lab_2/                     ланцюжок фаз із параметрами варіанта 21
