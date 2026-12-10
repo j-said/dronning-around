@@ -22,6 +22,7 @@ docker-compose.yml         опис контейнера
 fpv_lib/fpv/               бібліотека польотів (пакет fpv, звичайні модулі Python без colcon)
   drone.py                   єдиний вузол: зв'язок з ArduPilot і Gazebo, виконання місії по кроках
   links/                     зовнішні канали, що передаються в Drone ззовні
+    link.py                    шов Link: attach(node), poll(), close()
     mavlink.py                 MAVLink: місії, параметри (чого немає в DDS-інтерфейсі ArduPilot)
   handlers.py                бібліотека обробників кроків (arm, зліт, політ до точки, посадка, місія...)
   missions/                  фази місій (prepare, takeoff, wait, fly_to, landing, auto_mission) і chain

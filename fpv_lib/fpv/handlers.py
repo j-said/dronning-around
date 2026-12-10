@@ -6,6 +6,7 @@ from std_srvs.srv import Trigger
 
 from fpv.drone import Drone, Handler, MissionError, Position, Step
 from fpv.links.mavlink import (
+    MavlinkLink,
     MissionAcknowledgement,
     MissionItem,
     MissionRequest,
@@ -323,7 +324,7 @@ def stop_at_target(
 
 def wait_for_mavlink(then: Step) -> Handler:
     def handler(drone: Drone) -> Step | None:
-        link = drone.link()
+        link = drone.link(MavlinkLink)
 
         if link.connected:
             drone.get_logger().info(f"MAVLink: vehicle {link.system} on {link.address}")
@@ -337,7 +338,7 @@ def wait_for_mavlink(then: Step) -> Handler:
 
 def set_parameter(name: str, value: float, then: Step) -> Handler:
     def handler(drone: Drone) -> Step | None:
-        link = drone.link()
+        link = drone.link(MavlinkLink)
 
         if drone.entering():
             link.set_parameter(name, value)
@@ -360,7 +361,7 @@ def upload_mission(items: list[MissionItem], then: Step) -> Handler:
     plan = [MissionItem.home(), *items]
 
     def handler(drone: Drone) -> Step | None:
-        link = drone.link()
+        link = drone.link(MavlinkLink)
 
         if drone.entering():
             link.send_mission_count(len(plan))
@@ -387,7 +388,7 @@ def upload_mission(items: list[MissionItem], then: Step) -> Handler:
 
 def start_mission(then: Step) -> Handler:
     def handler(drone: Drone) -> Step | None:
-        drone.link().start_mission()
+        drone.link(MavlinkLink).start_mission()
         drone.get_logger().info("Mission start sent")
         return then
 

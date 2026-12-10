@@ -13,7 +13,7 @@ from rclpy.node import Node
 from rclpy.task import Future
 from std_srvs.srv import Trigger
 
-from fpv.links.mavlink import MavlinkLink, Message, MissionItemReached, StatusText
+from fpv.links.link import Link
 
 
 class End(Enum):
@@ -35,13 +35,11 @@ type Position = tuple[float, float, float]
 class Drone(Node):
     TICK = 0.2
 
-    def __init__(
-        self, name: str, mission: Mission, mavlink: MavlinkLink | None = None
-    ) -> None:
+    def __init__(self, name: str, mission: Mission, links: list[Link]) -> None:
         super().__init__(name)
 
         self.mission = mission
-        self.mavlink = mavlink
+        self.links = links
 
         self.step: Step = next(iter(mission))
         self.entered_at = time.monotonic()
@@ -70,6 +68,9 @@ class Drone(Node):
         self.arm_client = self.create_client(ArmMotors, "/ap/v1/arm_motors")
         self.takeoff_client = self.create_client(Takeoff, "/ap/v1/experimental/takeoff")
 
+        for link in links:
+            link.attach(self)
+
         self.create_timer(self.TICK, self.tick)
         self.get_logger().info(f"Mission started, step {self.step.name}")
 
@@ -80,19 +81,12 @@ class Drone(Node):
         self.odometry = message
         self.odometry_received_at = time.monotonic()
 
-    def on_mavlink(self, message: Message) -> None:
-        if isinstance(message, StatusText):
-            self.get_logger().info(f"ArduPilot: {message.text}")
-        elif isinstance(message, MissionItemReached):
-            self.get_logger().info(f"Mission item {message.seq} reached")
-
     def tick(self) -> None:
         if isinstance(self.step, End):
             return
 
-        if self.mavlink is not None:
-            for message in self.mavlink.poll():
-                self.on_mavlink(message)
+        for link in self.links:
+            link.poll()
 
         next_step = self.mission[self.step](self)
         self.first_tick = False
@@ -113,11 +107,12 @@ class Drone(Node):
     def entering(self) -> bool:
         return self.first_tick
 
-    def link(self) -> MavlinkLink:
-        if self.mavlink is None:
-            raise MissionError(f"Step {self.step.name} needs a MAVLink connection")
+    def link[L: Link](self, kind: type[L]) -> L:
+        for link in self.links:
+            if isinstance(link, kind):
+                return link
 
-        return self.mavlink
+        raise MissionError(f"Step {self.step.name} needs {kind.__name__}")
 
     def services_ready(self) -> bool:
         return (
@@ -166,9 +161,9 @@ class Drone(Node):
         self.velocity_publisher.publish(message)
 
 
-def run(name: str, mission: Mission, mavlink: MavlinkLink | None = None) -> int:
+def run(name: str, mission: Mission, *links: Link) -> int:
     rclpy.init()
-    drone = Drone(name, mission, mavlink)
+    drone = Drone(name, mission, list(links))
 
     try:
         while rclpy.ok() and not isinstance(drone.step, End):
@@ -181,8 +176,8 @@ def run(name: str, mission: Mission, mavlink: MavlinkLink | None = None) -> int:
         succeeded = drone.step is End.DONE
         drone.destroy_node()
 
-        if mavlink is not None:
-            mavlink.close()
+        for link in links:
+            link.close()
 
         if rclpy.ok():
             rclpy.shutdown()

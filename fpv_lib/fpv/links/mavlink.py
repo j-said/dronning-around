@@ -2,9 +2,16 @@
 
 import os
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from pymavlink import mavutil
 from pymavlink.dialects.v20 import all as dialect
+
+from fpv.links.link import Link
+
+if TYPE_CHECKING:
+    from rclpy.impl.rcutils_logger import RcutilsLogger
+    from rclpy.node import Node
 
 os.environ["MAVLINK20"] = "1"
 
@@ -47,7 +54,7 @@ class MissionItem:
         return cls(dialect.MAV_CMD_NAV_LAND)
 
 
-class MavlinkLink:
+class MavlinkLink(Link):
     """Non-blocking: Drone polls it every tick"""
 
     def __init__(self, connection: str) -> None:
@@ -56,12 +63,16 @@ class MavlinkLink:
         self.system = 0
         self.component = 0
         self.messages: list[Message] = []
+        self.logger: RcutilsLogger | None = None
+
+    def attach(self, node: "Node") -> None:
+        self.logger = node.get_logger()
 
     @property
     def connected(self) -> bool:
         return self.system != 0
 
-    def poll(self) -> list[Message]:
+    def poll(self) -> None:
         self.messages = []
 
         while (message := self.connection.recv_match(blocking=False)) is not None:
@@ -80,8 +91,16 @@ class MavlinkLink:
                 self.component = message.get_srcComponent()
 
             self.messages.append(message)
+            self.log(message)
 
-        return self.messages
+    def log(self, message: Message) -> None:
+        if self.logger is None:
+            return
+
+        if isinstance(message, StatusText):
+            self.logger.info(f"ArduPilot: {message.text}")
+        elif isinstance(message, MissionItemReached):
+            self.logger.info(f"Mission item {message.seq} reached")
 
     def received[MessageType: dialect.MAVLink_message](
         self, kind: type[MessageType]
