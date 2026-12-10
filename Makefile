@@ -34,7 +34,7 @@ define HELP_FOOTER
   make run lab_2/plain_start
   make run lab_2/go_to
   make course ARGS="rviz:=false gui:=false"
-  make run course/map_snapshot
+  make run course/tools/map_snapshot
 endef
 export HELP_HEADER HELP_FOOTER
 
