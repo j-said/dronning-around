@@ -26,8 +26,11 @@ fpv_lib/fpv/               бібліотека польотів (пакет fpv
     mavlink.py                 MAVLink: місії, параметри (чого немає в DDS-інтерфейсі ArduPilot)
     map.py                     /map -> сітка, /planned_path для RViz
     flight_log.py              трек і події польоту в CSV
+    scan.py                    /scan для LiDAR-захисту
   planning/                  сітка, карта вартостей, A*/Weighted A*/Dijkstra, скорочення шляху, планувальник
-  navigation/navigator.py    слідування маршрутом на змінній карті, перепланування
+  navigation/                navigator.py: стани польоту маршрутом, зупинки, перепланування;
+                             safety.py: Guard — зупинка за LiDAR з урахуванням гальмівного шляху;
+                             geometry.py: відрізки й точки шляху
   handlers.py                бібліотека обробників кроків (arm, зліт, політ до точки, посадка, місія...)
   missions/                  фази місій (prepare, takeoff, wait, fly_to, follow_route, landing,
                              auto_mission) і chain
@@ -40,8 +43,8 @@ fpv_labs/src/              лабораторні: місії, зібрані з
 coursework/                курсовий проєкт, варіант 21
   config/                    variant_21.yaml (маршрут R07, параметри, світ і точка старту), slam_toolbox.yaml
   launch/course.launch.py    лабіринт iris_maze, iris з 2D LiDAR, SITL, slam_toolbox, RViz
-  src/course/support/        варіант, стіни світу, графіки, шляхи до результатів
-  src/course/tools/          map_snapshot, plan_preview, fly_route (make run course/tools/...)
+  src/course/support/        варіант, стіни світу, перешкоди, графіки, шляхи до результатів
+  src/course/tools/          map_snapshot, plan_preview, fly_route, obstacle (make run course/tools/...)
 logs/                      журнали симуляції та вузлів
 logs/course/               знімки карти та результати курсової
 logs/lab_7/                журнали QGroundControl (.tlog, .csv) і результати аналізу
@@ -57,12 +60,13 @@ logs/lab_7/                журнали QGroundControl (.tlog, .csv) і рез
 | `make stop`             | зупинити все й видалити контейнер                                                               |
 | `QGC=1`                 | до `start`: ще й запустити QGroundControl; до `stop`: закрити його й зберегти `.tlog`           |
 | `make shell`            | термінал у контейнері з підключеним середовищем ROS 2                                           |
-| `make run <шлях>`       | запустити місію, напр. `make run lab_2/go_to`; шлях відносно `fpv_labs/src` або `coursework/src`, журнал — у `logs/` |
+| `make run <шлях> [ARGS=...]` | запустити місію, напр. `make run lab_2/go_to`; шлях відносно `fpv_labs/src` або `coursework/src`, `ARGS` — її аргументи, журнал — у `logs/` |
 | `make test [ARGS=...]`  | модульні тести `fpv_lib/tests` і `coursework/tests` з покриттям; `ARGS` передається в pytest   |
 | `make course [ARGS=...]`| середовище курсової і карта SLAM `/map`; `ARGS="rviz:=false gui:=false"` — без вікон              |
 | `make run course/tools/map_snapshot` | перевірка карти: збіг зі стінами світу, `map -> odom`, PNG у `logs/course/`              |
 | `make run course/tools/plan_preview` | план маршруту на поточній карті без польоту: показники по ділянках, PNG, `/planned_path` у RViz |
 | `make run course/tools/fly_route` | політ маршрутом варіанта з переплануванням за `/map`; трек і події — CSV у `logs/course/` |
+| `make run course/tools/obstacle ARGS=...` | перешкода в Gazebo: `spawn X Y` (Т3), `ahead D [--leg N]` — на `/planned_path` за D м попереду дрона, коли той летить до точки N (Т4), `remove` |
 | `make logs`             | стежити за останнім журналом симуляції                                                          |
 
 Функції з `scripts/lib.sh` можна викликати й напряму (`scripts/lib.sh start rviz:=false`)

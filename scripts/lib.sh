@@ -151,7 +151,7 @@ shell() {
     docker exec -it "$CONTAINER" bash
 }
 
-# run <шлях>: lab_2/go_to, fpv_labs/src/lab_2/go_to.py, course/map_snapshot
+# run <шлях> [аргументи]: lab_2/go_to, fpv_labs/src/lab_2/go_to.py, course/tools/obstacle spawn 1 2
 run() {
     local part="${1:?Вкажіть місію, наприклад: make run lab_2/go_to}"
     local root
@@ -170,7 +170,7 @@ run() {
     local log_file="logs/${module}_$(date +%Y%m%d_%H%M%S).log"
     ensure_up
     mkdir -p "$LAB_DIR/logs"
-    in_container -t "cd /workspace/$root && PYTHONPATH=$PYTHONPATH_LAB:\$PYTHONPATH python3 -m $module" |
+    in_container -t "cd /workspace/$root && PYTHONPATH=$PYTHONPATH_LAB:\$PYTHONPATH python3 -m $module ${*:2}" |
         tee "$LAB_DIR/$log_file"
     echo "Журнал: $log_file"
 }

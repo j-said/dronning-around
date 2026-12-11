@@ -37,6 +37,7 @@ define HELP_FOOTER
   make run course/tools/map_snapshot
   make run course/tools/plan_preview
   make run course/tools/fly_route
+  make run course/tools/obstacle ARGS="spawn 3.4 0.45"
 endef
 export HELP_HEADER HELP_FOOTER
 
@@ -62,8 +63,8 @@ stop: ## зупинити симуляцію і видалити контейн�
 shell: ## термінал у контейнері із середовищем ROS 2
 	@$(LAB) shell
 
-run: ## запустити місію з fpv_labs/src або coursework/src, журнал у logs/
-	@$(LAB) run $(PART)
+run: ## запустити місію з fpv_labs/src або coursework/src, журнал у logs/; ARGS - її аргументи
+	@$(LAB) run $(PART) $(ARGS)
 
 test: ## модульні тести fpv і курсової (без симуляції), ARGS - аргументи pytest
 	@$(LAB) test $(ARGS)
