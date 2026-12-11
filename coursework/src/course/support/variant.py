@@ -8,6 +8,8 @@ from typing import Any, cast
 import yaml
 
 from fpv.frames import task_offset_to_odometry
+from fpv.navigation.navigator import NavigatorSettings
+from fpv.navigation.safety import Guard
 from fpv.planning.planner import PlannerSettings
 from fpv.planning.search import Algorithm
 from fpv.planning.smoothing import Smoothing
@@ -30,6 +32,8 @@ class Variant:
     safe_distance: float
     max_speed: float
     tolerance: float
+    critical_distance: float
+    no_path_timeout: float
     altitude: float
     world: str
     start: Point
@@ -50,6 +54,8 @@ class Variant:
                 safe_distance=float(data["safe_distance"]),
                 max_speed=float(data["max_speed"]),
                 tolerance=float(data["tolerance"]),
+                critical_distance=float(data["critical_distance"]),
+                no_path_timeout=float(data["no_path_timeout"]),
                 altitude=float(data["altitude"]),
                 world=str(data["world"]),
                 start=(start_x, start_y),
@@ -66,6 +72,11 @@ class Variant:
             (self.safe_distance >= MIN_SAFE_DISTANCE, "safe_distance must be >= 0.3 m"),
             (low <= self.max_speed <= high, "max_speed must be within 0.3-1.0 m/s"),
             (self.tolerance > 0, "tolerance must be positive"),
+            (
+                0 < self.critical_distance < self.safe_distance,
+                "critical_distance must be within 0..safe_distance",
+            ),
+            (self.no_path_timeout > 0, "no_path_timeout must be positive"),
             (self.unknown_cost >= 1, "unknown_cost must be >= 1"),
         ]
         for passed, message in checks:
@@ -76,6 +87,16 @@ class Variant:
         return PlannerSettings.for_algorithm(
             self.algorithm, self.smoothing, self.safe_distance, self.unknown_cost
         )
+
+    def navigator_settings(self) -> NavigatorSettings:
+        return NavigatorSettings(
+            tolerance=self.tolerance,
+            off_path=self.safe_distance / 2,
+            no_path_timeout=self.no_path_timeout,
+        )
+
+    def guard(self) -> Guard:
+        return Guard(self.critical_distance)
 
     def route_points(self) -> list[Point]:
         """Route in the world (/odometry) frame."""

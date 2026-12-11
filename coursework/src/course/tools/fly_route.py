@@ -1,4 +1,7 @@
-"""Course flight: take off, fly the variant route with replanning on /map, land."""
+"""Course flight: take off, fly the variant route with replanning on /map, land.
+
+The route is planned in the map frame; slam_toolbox starts it at odom.
+"""
 
 import sys
 
@@ -7,6 +10,7 @@ from course.support.variant import Variant
 from fpv.drone import run
 from fpv.links.flight_log import FlightLog
 from fpv.links.map import MapLink
+from fpv.links.scan import ScanLink
 from fpv.missions.chain import chain
 from fpv.missions.follow_route import follow_route
 from fpv.missions.landing import landing
@@ -23,16 +27,15 @@ def main() -> int:
     navigator = Navigator(
         Planner(variant.planner_settings()),
         variant.route_points(),
-        tolerance=variant.tolerance,
-        off_path=variant.safe_distance / 2,
+        variant.navigator_settings(),
     )
     mission = chain(
         takeoff(variant.altitude),
         wait(SCAN_PAUSE),
-        follow_route(navigator, variant.max_speed),
+        follow_route(navigator, variant.max_speed, variant.guard()),
         landing(),
     )
-    return run("course_fly_route", mission, MapLink(), FlightLog(OUTPUT))
+    return run("course_fly_route", mission, MapLink(), ScanLink(), FlightLog(OUTPUT))
 
 
 if __name__ == "__main__":

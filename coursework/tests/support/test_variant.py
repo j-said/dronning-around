@@ -14,6 +14,8 @@ planner: {algorithm: C, smoothing: until_stable, unknown_cost: 2.0}
 safe_distance: 0.6
 max_speed: 0.5
 tolerance: 0.2
+critical_distance: 0.4
+no_path_timeout: 15
 altitude: 1.5
 world: maze
 start: [-2.4, 1.2]
@@ -59,6 +61,8 @@ def test_route_points_are_offsets_from_the_start(tmp_path: Path):
         ("algorithm: C", "algorithm: E", "algorithm"),
         ("smoothing: until_stable", "smoothing: twice", "smoothing"),
         ("tolerance: 0.2", "tolerance: 0", "tolerance"),
+        ("critical_distance: 0.4", "critical_distance: 0.7", "critical_distance"),
+        ("no_path_timeout: 15", "no_path_timeout: 0", "no_path_timeout"),
         ("unknown_cost: 2.0", "unknown_cost: 0.5", "unknown_cost"),
     ],
 )

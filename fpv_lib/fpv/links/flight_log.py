@@ -1,4 +1,7 @@
-"""Flight record: flight_<time>.csv every tick, events_<time>.csv per event."""
+"""Flight record: flight_<time>.csv every tick, events_<time>.csv per event.
+
+Positions are in the map frame.
+"""
 
 import csv
 import time
@@ -13,8 +16,33 @@ if TYPE_CHECKING:
 
 type Value = float | int | str
 
-TRACK_COLUMNS = ["time", "x", "y", "z", "speed", "goal", "target_x", "target_y"]
-EVENT_COLUMNS = ["time", "x", "y", "goal", "event", "detail", "length", "expanded"]
+TRACK_COLUMNS = [
+    "time",
+    "x",
+    "y",
+    "z",
+    "speed",
+    "goal",
+    "mode",
+    "target_x",
+    "target_y",
+    "lidar_min",
+]
+EVENT_COLUMNS = [
+    "time",
+    "x",
+    "y",
+    "goal",
+    "event",
+    "detail",
+    "length",
+    "expanded",
+    "diagonal",
+    "straight",
+    "turns",
+    "planning_ms",
+    "error",
+]
 
 
 class FlightLog(Link):

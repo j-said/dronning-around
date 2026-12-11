@@ -18,6 +18,8 @@ safe_distance: 0.6 # m
 max_speed: 0.5 # m/s, route speed limit
 tolerance: 0.20 # m, waypoint reached; studied: 0.10, 0.20, 0.40
 altitude: 1.5 # m above the start position
+critical_distance: 0.4 # m, LiDAR obstacle ahead: stop and replan
+no_path_timeout: 15.0 # s without a path to a route point: land
 
 # iris_maze world; start chosen so every route point is >= 0.9 m from the walls
 world: maze
