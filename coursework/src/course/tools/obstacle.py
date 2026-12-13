@@ -1,8 +1,11 @@
 """Box obstacle in the running Gazebo world, for scenarios T3 and T4.
 
-spawn X Y       at world point (x, y), e.g. before takeoff (T3)
-ahead D         on /planned_path, D m ahead of the drone (T4)
-remove          remove the obstacle
+spawn X Y [--name N]          at world point (x, y), e.g. before takeoff (T3)
+ahead D [--leg L] [--name N]  on /planned_path, D m ahead of the drone (T4);
+                              --leg waits for the path to route point L first
+remove [--name N]             remove obstacle N, or all of them
+
+A new obstacle replaces one with the same name; different names coexist.
 """
 
 import argparse
@@ -23,7 +26,7 @@ from course.support.variant import Variant
 from fpv.links.map import LATCHED
 from fpv.planning.grid import Point
 
-NAME = "obstacle"
+PREFIX = "obstacle"
 WAIT_TIMEOUT = 20.0  # s
 CLEARANCE = 0.5  # m between the box and the drone or a route point
 
@@ -38,14 +41,29 @@ def gz_service(world: str, service: str, request_type: str, request: str) -> boo
     return "data: true" in result.stdout
 
 
-def spawn(world: str, position: Point, size: float) -> bool:
-    sdf = box_sdf(NAME, position, size).replace('"', '\\"')
+def spawn(world: str, name: str, position: Point, size: float) -> bool:
+    sdf = box_sdf(name, position, size).replace('"', '\\"')
     return gz_service(world, "create", "gz.msgs.EntityFactory", f'sdf: "{sdf}"')
 
 
-def remove(world: str) -> bool:
-    request = f'name: "{NAME}" type: MODEL'
+def remove(world: str, name: str) -> bool:
+    request = f'name: "{name}" type: MODEL'
     return gz_service(world, "remove", "gz.msgs.Entity", request)
+
+
+def spawned(world: str) -> list[str]:
+    result = subprocess.run(
+        ["gz", "model", "--list", "-w", world],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    models = (line.strip(" -") for line in result.stdout.splitlines())
+    return [model for model in models if model.startswith(PREFIX)]
+
+
+def model_name(name: str | None) -> str:
+    return PREFIX if not name else f"{PREFIX}_{name}"
 
 
 class Watcher(Node):
@@ -113,15 +131,19 @@ def main() -> int:
     ahead.add_argument("--leg", type=int, help="wait for the path to this route point")
     for command in (at, ahead):
         command.add_argument("--size", type=float, default=0.6)
-    commands.add_parser("remove")
+    clear = commands.add_parser("remove")
+    for command in (at, ahead, clear):
+        command.add_argument("--name", help="to keep several obstacles")
     arguments = parser.parse_args()
 
     variant = Variant.load(VARIANT)
+    name = cast(str | None, arguments.name)
     match arguments.command:
         case "remove":
-            done = remove(variant.world)
-            print("Removed" if done else "Nothing removed")
-            return 0 if done else 1
+            names = [model_name(name)] if name else spawned(variant.world)
+            removed = [each for each in names if remove(variant.world, each)]
+            print(f"Removed: {', '.join(removed)}" if removed else "Nothing removed")
+            return 0 if removed else 1
         case "spawn":
             point: Point | None = (float(arguments.x), float(arguments.y))
         case _:
@@ -135,11 +157,12 @@ def main() -> int:
     if point is None:
         return 1
     size = float(arguments.size)
-    remove(variant.world)
-    if not spawn(variant.world, point, size):
+    model = model_name(name)
+    remove(variant.world, model)
+    if not spawn(variant.world, model, point, size):
         print("Gazebo did not create the obstacle", file=sys.stderr)
         return 1
-    print(f"Obstacle {size} m at ({point[0]:.2f}, {point[1]:.2f})")
+    print(f"Obstacle {model} {size} m at ({point[0]:.2f}, {point[1]:.2f})")
     return 0
 
 

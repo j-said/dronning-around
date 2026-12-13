@@ -1,5 +1,6 @@
 """Plans the variant route on the current /map without flying."""
 
+import argparse
 import sys
 import time
 from contextlib import suppress
@@ -97,6 +98,13 @@ def save_plot(grid: Grid, variant: Variant, legs: list[Leg], start: Point) -> Pa
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--once",
+        action="store_true",
+        help="exit after saving, do not hold /planned_path",
+    )
+    once = bool(parser.parse_args().once)
     variant = Variant.load(VARIANT)
     planner = Planner(variant.planner_settings())
     rclpy.init()
@@ -125,9 +133,12 @@ def main() -> int:
             path_message(joined_waypoints(start, legs), variant.altitude)
         )
         saved = save_plot(grid, variant, legs, start)
-        log.info(f"Saved {saved}; /planned_path is up, Ctrl+C to stop")
-        with suppress(KeyboardInterrupt):
-            rclpy.spin(node)
+        if once:
+            log.info(f"Saved {saved}")
+        else:
+            log.info(f"Saved {saved}; /planned_path is up, Ctrl+C to stop")
+            with suppress(KeyboardInterrupt):
+                rclpy.spin(node)
         return 0 if all(leg.plan is not None for leg in legs) else 1
     finally:
         node.destroy_node()
