@@ -66,6 +66,7 @@ start() {
     LOG_FILE="logs/sim_$(date +%Y%m%d_%H%M%S).log"
 
     compose down --remove-orphans >/dev/null 2>&1 || true
+    docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
     compose up -d
     mkdir -p "$LAB_DIR/logs"
     in_container -d "mkdir -p /workspace/.sitl && cd /workspace/.sitl \
@@ -82,7 +83,7 @@ start() {
     wait_for "Очікування готовності EKF до arm" \
         "grep -q 'EKF3 IMU1 is using GPS' /workspace/$LOG_FILE && timeout 5 ros2 service call /ap/v1/prearm_check std_srvs/srv/Trigger | grep -q 'success=True'"
     sleep 10
-    echo "Далі: make run lab_2/plain_start | make run lab_2/go_to | make shell | make stop"
+    echo "Далі: make run <місія> | make shell | make stop"
 }
 
 course() {
@@ -185,6 +186,91 @@ test() {
 
 logs() {
     tail -f "$(ls -t "$LAB_DIR"/logs/sim_*.log | head -1)"
+}
+
+view_args() {
+    if [[ "${VIEW:-0}" != 1 ]]; then
+        echo "rviz:=false $*"
+    fi
+}
+
+fresh_start() {
+    QGC=0 stop >/dev/null 2>&1 || true
+    # shellcheck disable=SC2046
+    start $(view_args)
+}
+
+fresh_course() {
+    QGC=0 stop >/dev/null 2>&1 || true
+    # shellcheck disable=SC2046
+    course $(view_args gui:=false)
+}
+
+# Без перезапуску, якщо карта /map вже є: для інструментів, що не літають
+course_up() {
+    in_container "timeout 5 ros2 topic echo --once /map --field info.resolution" \
+        >/dev/null 2>&1 || fresh_course
+}
+
+# Кроки окремими рядками: усередині && set -e не діє
+lab2_hover() {
+    fresh_start
+    run lab_2/plain_start
+}
+
+lab2_goto() {
+    fresh_start
+    run lab_2/go_to
+}
+
+lab7() {
+    QGC=0 stop >/dev/null 2>&1 || true
+    # shellcheck disable=SC2046
+    QGC=1 start $(view_args)
+    run lab_7/flight
+    QGC=1 stop
+    run lab_7/analysis
+}
+
+course_map() {
+    course_up
+    run course/tools/map_snapshot
+}
+
+# Тримає /planned_path для RViz до Ctrl+C
+course_plan() {
+    course_up
+    run course/tools/plan_preview
+}
+
+course_fly() {
+    fresh_course
+    run course/tools/fly_route
+}
+
+course_static_obstacle() {
+    fresh_course
+    run course/tools/obstacle spawn 3.4 0.45
+    run course/tools/fly_route
+}
+
+course_dynamic_obstacle() {
+    fresh_course
+    mkdir -p "$LAB_DIR/logs/course"
+    local obstacle_log="$LAB_DIR/logs/course/obstacle_dynamic.log" pid status=0
+    run course/tools/obstacle ahead 1.5 --leg 2 >"$obstacle_log" 2>&1 &
+    pid=$!
+    run course/tools/fly_route || status=$?
+    kill "$pid" 2>/dev/null || true
+    grep -E "Obstacle|too close|ends sooner|No /" "$obstacle_log" || true
+    return "$status"
+}
+
+# Перешкода на P3: шляху немає -> через no_path_timeout аварійна посадка
+course_no_path() {
+    fresh_course
+    run course/tools/obstacle spawn 5.8 1.4
+    run course/tools/fly_route || echo "Місію перервано, як і очікувалося"
 }
 
 # Копія Python-пакетів ROS 2 з образу в .pydeps/ — лише для підказок і перевірок у редакторі
