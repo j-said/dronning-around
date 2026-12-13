@@ -1,7 +1,8 @@
 from enum import Enum, auto
 
 from fpv.drone import Mission, Phase, Step
-from fpv.handlers import GUIDED, arm, prearm_check, set_mode, wait_for_system
+from fpv.handlers.common import GUIDED
+from fpv.handlers.preparation import arm, prearm_check, set_mode, wait_for_system
 
 
 class PrepareStep(Enum):

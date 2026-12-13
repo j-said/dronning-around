@@ -3,7 +3,9 @@
 from enum import Enum, auto
 
 from fpv.drone import End, Mission, Phase, Step
-from fpv.handlers import LAND, set_mode, wait_for_landing
+from fpv.handlers.common import LAND
+from fpv.handlers.landing import wait_for_landing
+from fpv.handlers.preparation import set_mode
 
 
 class AbortStep(Enum):

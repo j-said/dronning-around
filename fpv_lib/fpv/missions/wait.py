@@ -1,7 +1,7 @@
 from enum import Enum, auto
 
 from fpv.drone import Mission, Phase, Step
-from fpv.handlers import hover
+from fpv.handlers.guided import hover
 
 
 class WaitStep(Enum):

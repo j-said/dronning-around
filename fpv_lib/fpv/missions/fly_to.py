@@ -2,7 +2,7 @@ from collections.abc import Callable
 from enum import Enum, auto
 
 from fpv.drone import Mission, Phase, Position, Step
-from fpv.handlers import aim, fly_to_target, stop_at_target
+from fpv.handlers.guided import aim, fly_to_target, stop_at_target
 
 
 class FlyToStep(Enum):

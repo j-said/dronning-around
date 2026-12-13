@@ -42,3 +42,8 @@ def pursuit_point(point: Point, start: Point, end: Point, lookahead: float) -> P
         return end
     fraction = along_segment(point, start, end) + lookahead / length
     return at(start, end, min(1.0, fraction))
+
+
+def direction(start: Point, end: Point) -> float:
+    """Heading from start to end, rad."""
+    return math.atan2(end[1] - start[1], end[0] - start[0])

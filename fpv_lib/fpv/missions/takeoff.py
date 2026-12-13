@@ -1,7 +1,7 @@
 from enum import Enum, auto
 
 from fpv.drone import Mission, Phase, Step
-from fpv.handlers import climb, take_off
+from fpv.handlers.guided import climb, take_off
 from fpv.missions.prepare import prepare
 
 

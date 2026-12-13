@@ -1,5 +1,7 @@
 """Flight record: flight_<time>.csv every tick, events_<time>.csv per event.
 
+Rows are dicts keyed by TRACK_COLUMNS / EVENT_COLUMNS without "time", which is
+added here; a missing column is left empty, an unknown one is an error.
 Positions are in the map frame.
 """
 
@@ -67,14 +69,15 @@ class FlightLog(Link):
         self.track.close()
         self.events.close()
 
-    def record(self, values: list[Value]) -> None:
-        self.write(self.track, values)
+    def record(self, row: dict[str, Value]) -> None:
+        self.write(self.track, TRACK_COLUMNS, row)
 
-    def event(self, values: list[Value]) -> None:
-        self.write(self.events, values)
+    def event(self, row: dict[str, Value]) -> None:
+        self.write(self.events, EVENT_COLUMNS, row)
 
-    def write(self, file: IO[str], values: list[Value]) -> None:
-        csv.writer(file).writerow([f"{time.monotonic() - self.started:.2f}", *values])
+    def write(self, file: IO[str], columns: list[str], row: dict[str, Value]) -> None:
+        stamp = f"{time.monotonic() - self.started:.2f}"
+        csv.DictWriter(file, columns).writerow({**row, "time": stamp})
         file.flush()
 
 

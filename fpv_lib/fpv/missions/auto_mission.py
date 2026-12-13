@@ -1,17 +1,15 @@
 from enum import Enum, auto
 
 from fpv.drone import Mission, Phase, Step
-from fpv.handlers import (
-    AUTO,
-    follow_mission,
-    set_mode,
+from fpv.handlers.auto import follow_mission, wait_for_airborne, wait_for_disarm
+from fpv.handlers.common import AUTO
+from fpv.handlers.mavlink import (
     set_parameter,
     start_mission,
     upload_mission,
-    wait_for_airborne,
-    wait_for_disarm,
     wait_for_mavlink,
 )
+from fpv.handlers.preparation import set_mode
 from fpv.links.mavlink import MissionItem
 from fpv.missions.prepare import PrepareStep, prepare
 
